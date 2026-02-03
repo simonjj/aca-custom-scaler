@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package externalscaler;
+
+option go_package = "pkg/scalers/externalscaler";
+
+// ExternalScaler service definition for KEDA external scalers.
+// See: https://keda.sh/docs/2.16/concepts/external-scalers/
+service ExternalScaler {
+    // IsActive returns true if the scaler has non-zero metrics
+    rpc IsActive(ScaledObjectRef) returns (IsActiveResponse) {}
+    
+    // StreamIsActive streams active status for push-based scaling
+    rpc StreamIsActive(ScaledObjectRef) returns (stream IsActiveResponse) {}
+    
+    // GetMetricSpec returns the metric specification
+    rpc GetMetricSpec(ScaledObjectRef) returns (GetMetricSpecResponse) {}
+    
+    // GetMetrics returns current metric values
+    rpc GetMetrics(GetMetricsRequest) returns (GetMetricsResponse) {}
+}
+
+// ScaledObjectRef identifies the scaled object
+message ScaledObjectRef {
+    string name = 1;
+    string namespace = 2;
+    map<string, string> scalerMetadata = 3;
+}
+
+// IsActiveResponse indicates if scaling should be active
+message IsActiveResponse {
+    bool result = 1;
+}
+
+// GetMetricSpecResponse contains metric specifications
+message GetMetricSpecResponse {
+    repeated MetricSpec metricSpecs = 1;
+}
+
+// MetricSpec defines a metric and its target value
+message MetricSpec {
+    string metricName = 1;
+    int64 targetSize = 2;
+}
+
+// GetMetricsRequest requests current metric values
+message GetMetricsRequest {
+    ScaledObjectRef scaledObjectRef = 1;
+    string metricName = 2;
+}
+
+// GetMetricsResponse contains current metric values
+message GetMetricsResponse {
+    repeated MetricValue metricValues = 1;
+}
+
+// MetricValue represents a current metric value
+message MetricValue {
+    string metricName = 1;
+    int64 metricValue = 2;
+}
